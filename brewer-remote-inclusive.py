@@ -149,6 +149,7 @@ def main():
     parser.add_argument("--split_by_charge", action='store_true'          , help="split templates by tau charge")
     parser.add_argument("--split_FV", action='store_true'          , help="split signal into IFV and OFV")
     parser.add_argument("--pol", action='store_true'          , help="Fill the histogram with polarization weights")
+    parser.add_argument("--split_pdf", action='store_true'    , help="split the PDF member variations by the initial state of each event")
     parser.add_argument('--executor' , type=str, default="FuturesExecutor", help="Executor to use, one of IterativeExecutor (good for debugging), FuturesExecutor (multithreaded), or other coffea option")
     parser.add_argument('--copyInput', action='store_true'     , help="xrdcp a file to the worker node before executing the coffea processor on it")
     parser.add_argument('--maxChunks', '--maxchunks', type=int, default= -1, help="limit number of chunks per-file to this number at most, default '-1' to process all")
@@ -212,7 +213,7 @@ def main():
         if derived is not None and options.das_name is not None and options.das_name != derived:
             raise ValueError(f"--das-name {options.das_name} differs from the DAS name {derived} derived from {ref_infile}")
         histserv_sample = histserv_output.resolve_key(histserv_registry, das, pol=options.pol, split_by_charge=options.split_by_charge,
-                                                      split_FV=options.split_FV)
+                                                      split_FV=options.split_FV, split_pdf=options.split_pdf)
         entry = histserv_registry["samples"][histserv_sample]
         if entry["dataset"] != options.dataset:
             raise ValueError(f"registry entry {histserv_sample} of {das} has dataset {entry['dataset']}, but --dataset is {options.dataset}")
@@ -294,6 +295,7 @@ def main():
                     split_by_charge = options.split_by_charge,
                     split_FV = options.split_FV,
                     pol = options.pol,
+                    split_pdf = options.split_pdf,
                     ewk_process_name=ewk_flag,
                     run_period=options.runperiod if is_data else '',
                     version=auto_ver,
@@ -396,6 +398,7 @@ def main():
                 -- split_by_charge = {options.split_by_charge}
                 -- split_FV = {options.split_FV}
                 -- pol      = {options.pol}
+                -- split_pdf = {options.split_pdf}
                 -- jobNum    = {options.jobNum}
                 -- era       = {options.era}
                 -- infile    = {options.infile}

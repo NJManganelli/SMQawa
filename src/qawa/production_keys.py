@@ -2,7 +2,7 @@ import os
 import re
 
 TIERS = ("NANOAOD", "NANOAODSIM")
-VARIATION_ORDER = ("pol", "split_by_charge", "split_FV", "eft")
+VARIATION_ORDER = ("pol", "split_by_charge", "split_FV", "split_pdf", "eft")
 SUMW_RUNS_TOLERANCE = 1e-6
 DAS_PATTERN = re.compile(r"^/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/(NANOAOD|NANOAODSIM)$")
 KIND_FILE_LABELS = {"data": "Data", "signal": "MC-signal", "mc": "MC-backgrounds", "eft": "EFT"}
@@ -42,9 +42,10 @@ def variation_tokens(variations):
     return [name for name in VARIATION_ORDER if variations.get(name)]
 
 
-def sample_key(das, pol=False, split_by_charge=False, split_FV=False, eft=False):
+def sample_key(das, pol=False, split_by_charge=False, split_FV=False, split_pdf=False, eft=False):
     das_parts(das)
-    tokens = variation_tokens({"pol": pol, "split_by_charge": split_by_charge, "split_FV": split_FV, "eft": eft})
+    tokens = variation_tokens({"pol": pol, "split_by_charge": split_by_charge, "split_FV": split_FV, "split_pdf": split_pdf,
+                               "eft": eft})
     return das + "#" + "+".join(tokens) if tokens else das
 
 

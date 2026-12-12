@@ -18,7 +18,7 @@ M3_PATH = ("/store/mc/RunIII2024Summer24NanoAODv15/DYto2Mu-2Jets_Bin-1J-MLL-50_T
 D1_PATH = "root://cmsxrootd.fnal.gov//store/data/Run2024C/Muon0/NANOAOD/MINIv6NANOv15-v1/2530000/test.root"
 PROMPT_PATH = "/store/data/Run2025C/Muon0/NANOAOD/PromptReco-v1/000/392/123/00000/x.root"
 
-FLAGS = ("pol", "split_by_charge", "split_FV", "eft")
+FLAGS = ("pol", "split_by_charge", "split_FV", "split_pdf", "eft")
 
 
 def variation_subsets():
@@ -55,9 +55,9 @@ def test_sample_key_round_trip():
         tokens = key.partition("#")[2].split("+") if variations else []
         assert tokens == [n for n in pk.VARIATION_ORDER if n in variations]
         keys.append(key)
-    assert len(set(keys)) == 16
+    assert len(set(keys)) == 2 ** len(FLAGS)
     stems = [pk.sample_file_stem(key) for key in keys]
-    assert len(set(stems)) == 16
+    assert len(set(stems)) == 2 ** len(FLAGS)
     assert not any(c in stem for stem in stems for c in "/#:+")
     assert pk.sample_key(WZ_DAS) != pk.sample_key(DY_DAS)
     for bad in (WZ_DAS + "#eft+pol", WZ_DAS + "#pol+pol", WZ_DAS + "#tau", WZ_DAS + "#", "WZ#pol"):

@@ -193,18 +193,34 @@ def trigger_rules(event, rules:dict, era:str='2018', isMC: bool = False):
 
     return _pass & ~_veto
 
-PDF_MEMBER_RE = re.compile(r"^PDF_(eig|rep)\d+(Up|Down)$")
+PDF_INITIAL_STATES = ("qqbar", "qg", "gg")
+PDF_MEMBER_RE = re.compile(rf"^PDF_(eig|rep)\d+(_({'|'.join(PDF_INITIAL_STATES)}))?(Up|Down)$")
 
 
-def theory_pdf_weight(weights, pdf_weight):
-    """Add one variation per PDF member (PDF_eig<k> for Hessian sets, PDF_rep<k> for replica sets) and the alpha_s variation.
+def pdf_initial_state(event):
+    """Index into PDF_INITIAL_STATES of each event's incoming partons (Generator id1/id2): two quarks or antiquarks, one gluon, two gluons."""
+    ids = np.stack([np.asarray(event.Generator.id1), np.asarray(event.Generator.id2)])
+    gluon = ids == 21
+    quark = (np.abs(ids) >= 1) & (np.abs(ids) <= 6)
+    other = ~(gluon | quark)
+    if other.any():
+        raise ValueError(f"incoming partons that are neither quarks nor gluons: {sorted(set(ids[other].tolist()))}")
+    return gluon.sum(axis=0)
 
-    Each member variation is the member weight relative to member 0. The per-bin PDF uncertainty is formed after
-    merging, from the summed member templates. The Down shift of a member is the mirror of its Up shift, and only the
-    Up shifts are needed for that sum. The alpha_s variation is the PDF set's own: half the difference of its two
-    alpha_s members (alphas_indices, lower alpha_s first), symmetric and not rescaled.
+
+def theory_pdf_weight(weights, event, split_initial_state=False):
+    """Add one variation per PDF member and the alpha_s variation.
+
+    The variation PDF_eig<k> (PDF_rep<k> for replica sets) is member k relative to member 0. With split_initial_state,
+    each member is instead split into PDF_eig<k>_<state> for every state of PDF_INITIAL_STATES: member k relative to
+    member 0 for the events whose incoming partons are <state>, and 1 for the other events. Every sample with PDF
+    weights then gets all states, so the labels do not depend on the events of a chunk. The per-bin PDF uncertainty is
+    formed after merging, from the summed member templates. The Down shift of a member is the mirror
+    of its Up shift, and only the Up shifts are needed for that sum. The alpha_s variation is the PDF set's own: half the
+    difference of its two alpha_s members (alphas_indices, lower alpha_s first), symmetric and not rescaled.
     """
     ones = np.ones(len(weights.weight()))
+    pdf_weight = event.LHEPdfWeight if "LHEPdfWeight" in event.fields else None
     match = None if pdf_weight is None else re.search(r"LHA\s+IDs\s+(\d+)\s*-\s*(\d+)\b", pdf_weight.__doc__ or "")
     if match is None:
         coffea_console.print("[warning] sample has no PDF weights stored: no PDF member variations, aS_weight set to 1.0", markup=False)
@@ -217,9 +233,16 @@ def theory_pdf_weight(weights, pdf_weight):
     ratios = np.divide(members, central, out=np.ones_like(members), where=central != 0)
     alphas_indices = config['alphas_indices']
     prefix = "PDF_eig" if config['variation_type'] == "hessian" else "PDF_rep"
-    for k in range(1, members.shape[1]):
-        if k not in alphas_indices:
-            weights.add(f"{prefix}{k}", ones, ratios[:, k], 2 - ratios[:, k])
+    if split_initial_state:
+        initial_state = pdf_initial_state(event)
+        splits = [(f"_{state}", initial_state == index) for index, state in enumerate(PDF_INITIAL_STATES)]
+    else:
+        splits = [("", np.ones(len(members), dtype=bool))]
+    for suffix, selected in splits:
+        for k in range(1, members.shape[1]):
+            if k not in alphas_indices:
+                ratio = np.where(selected, ratios[:, k], 1.0)
+                weights.add(f"{prefix}{k}{suffix}", ones, ratio, 2 - ratio)
 
     if alphas_indices:
         lower, upper = (ratios[:, k] for k in alphas_indices)

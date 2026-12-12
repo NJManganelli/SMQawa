@@ -37,7 +37,7 @@ DAS_S = "/S/RunX-v1/NANOAODSIM"
 DAS_X = "/X/RunX-v1/NANOAODSIM"
 DAS_C = "/Muon0/Run2024C-v1/NANOAOD"
 DAS_D = "/Muon0/Run2024D-v1/NANOAOD"
-OPTIONS = {"era": "2024", "version": "v15", "pol": False, "split_by_charge": False, "split_FV": False}
+OPTIONS = {"era": "2024", "version": "v15", "pol": False, "split_by_charge": False, "split_FV": False, "split_pdf": False}
 CHANNELS = {"chA": ["triggers", "met_pt"], "chB": ["triggers", "~low"], "chEmpty": ["triggers", "empty"]}
 LABELS = [("nominal",), ("up",), ("down",)]
 CVMFS, needs_cvmfs = input_path(CVMFS_HEAD, "cms-griddata.cern.ch")
@@ -756,7 +756,7 @@ def test_nondeterministic_reason():
 
 
 def hand_registry(kind, options=OPTIONS, key=DAS_S, variations=None):
-    variations = variations or {name: options[name] for name in ("pol", "split_by_charge", "split_FV")}
+    variations = variations or {name: options[name] for name in ("pol", "split_by_charge", "split_FV", "split_pdf")}
     return {"options": dict(options), "samples": {key: {"kind": kind, "variations": dict(variations, eft=False)}}}
 
 
@@ -767,7 +767,7 @@ def test_constructor_consistency_errors():
                    dict(histserv_registry=reg, histserv_sample=DAS_X),
                    dict(histserv_registry=hand_registry("mc", dict(OPTIONS, split_FV=True)), histserv_sample=DAS_S),
                    dict(histserv_registry=hand_registry("mc", variations=dict(pol=True, split_by_charge=False,
-                                                                                split_FV=False)),
+                                                                                split_FV=False, split_pdf=False)),
                         histserv_sample=DAS_S)):
         with pytest.raises(ValueError):
             wzmod.wzinclusive_processor(era="2024", version="v15", **kwargs)
@@ -930,7 +930,7 @@ def test_register_cli(server, tmp_path):
     entry = reg["samples"][DAS_X]
     assert set(entry["hists"]) == set(ho.make_processor(OPTIONS).build_histos())
     assert entry["dataset"] == "X" and entry["das"] == DAS_X and reg["max_chunks"] is None
-    assert entry["variations"] == {"pol": False, "split_by_charge": False, "split_FV": False, "eft": False}
+    assert entry["variations"] == {"pol": False, "split_by_charge": False, "split_FV": False, "split_pdf": False, "eft": False}
     env = {k: v for k, v in os.environ.items() if k != "HISTSERV_ADDRESS"}
     run = subprocess.run([sys.executable, "-m", "qawa.histserv_output", "register", "--tag", "t", "--era", "2024",
                           "--version", "v15", "--sample", f"{DAS_X}=mc", "--output", str(tmp_path / "none.json")],
