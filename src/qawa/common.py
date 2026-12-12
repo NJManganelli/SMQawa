@@ -4,6 +4,7 @@ from coffea import processor
 from scipy import interpolate
 from coffea.nanoevents.methods import candidate
 from coffea.jetmet_tools.CorrectedMETFactory import corrected_polar_met
+from coffea.util import coffea_console
 
 import awkward as ak
 import numpy as np
@@ -192,72 +193,41 @@ def trigger_rules(event, rules:dict, era:str='2018', isMC: bool = False):
 
     return _pass & ~_veto
 
-# def theory_pdf_weight(weights, pdf_weight):
-#     _nm = np.ones(len(weights.weight()))
-#     _up = np.ones(len(weights.weight()))
-#     _dw = np.ones(len(weights.weight()))
+PDF_MEMBER_RE = re.compile(r"^PDF_(eig|rep)\d+(Up|Down)$")
 
-#     if pdf_weight is not None and (("306" in pdf_weight.__doc__) or ("325" in pdf_weight.__doc__)):
-#         arg = pdf_weight[:, 1:-2] - np.ones((len(weights.weight()), 100))
-#         summed  = ak.sum(np.square(arg), axis=1)
-#         pdf_unc = np.sqrt((1. / 99.) * summed)
-#         weights.add('PDF_weight', _nm, pdf_unc + _nm)
-
-#         # alpha_S weights
-#         # Eq. 27 of same ref
-#         as_unc = 0.5 * (pdf_weight[:, 102] - pdf_weight[:, 101])
-#         weights.add('aS_weight', _nm, as_unc + _nm)
-
-#         # PDF + alpha_S weights
-#         # Eq. 28 of same ref
-#         pdfas_unc = np.sqrt(np.square(pdf_unc) + np.square(as_unc))
-#         weights.add('PDFaS_weight', _nm, pdfas_unc + _nm)
-#     else:
-#         weights.add('aS_weight'   , _nm, _up, _dw)
-#         weights.add('PDF_weight'  , _nm, _up, _dw)
-#         weights.add('PDFaS_weight', _nm, _up, _dw)
 
 def theory_pdf_weight(weights, pdf_weight):
-    _nm = np.ones(len(weights.weight()))
-    _up = np.ones(len(weights.weight()))
-    _dw = np.ones(len(weights.weight()))
-    
-    match = re.findall(r"(LHA\s+IDs\s+(\d+)\s*-\s*(\d+)\b)", pdf_weight.__doc__)
-    if len(match) == 0:
-        print("[warning] sample has no PDF weights stored. setting aS/PDF_weight to 1.0")
-        weights.add('aS_weight'   , _nm, _up, _dw)
-        weights.add('PDF_weight'  , _nm, _up, _dw)
+    """Add one variation per PDF member (PDF_eig<k> for Hessian sets, PDF_rep<k> for replica sets) and the alpha_s variation.
+
+    Each member variation is the member weight relative to member 0. The per-bin PDF uncertainty is formed after
+    merging, from the summed member templates. The Down shift of a member is the mirror of its Up shift, and only the
+    Up shifts are needed for that sum. The alpha_s variation is the PDF set's own: half the difference of its two
+    alpha_s members (alphas_indices, lower alpha_s first), symmetric and not rescaled.
+    """
+    ones = np.ones(len(weights.weight()))
+    match = None if pdf_weight is None else re.search(r"LHA\s+IDs\s+(\d+)\s*-\s*(\d+)\b", pdf_weight.__doc__ or "")
+    if match is None:
+        coffea_console.print("[warning] sample has no PDF weights stored: no PDF member variations, aS_weight set to 1.0", markup=False)
+        weights.add('aS_weight', ones, ones, ones)
         return
 
-    lhapdf_id_range = np.array(match[0][1:]).astype(int)
-    lhapdf_id = lhapdf_id_range[0]
-    
-    variation_type = _lhapdf_config[lhapdf_id]['variation_type']
-    alphas_indices = _lhapdf_config[lhapdf_id]['alphas_indices']
-    
-    n = np.diff(lhapdf_id_range)[0]-2 if len(alphas_indices) else np.diff(lhapdf_id_range)[0]
-    
-    weight = pdf_weight[:, 1:-2] if len(alphas_indices) else pdf_weight[:, 1:]
-    weight = weight * np.ones((len(weights.weight()), n))
-        
-    mean = ak.sum(weight, axis=1)/n
-    sumw2 = ak.sum(np.square(weight), axis=1)
-    sumdiff2 = sumw2 - n * np.power(mean, 2)
+    config = _lhapdf_config[int(match.group(1))]
+    members = np.asarray(ak.to_numpy(ak.to_regular(pdf_weight)), dtype=float)
+    central = members[:, :1]
+    ratios = np.divide(members, central, out=np.ones_like(members), where=central != 0)
+    alphas_indices = config['alphas_indices']
+    prefix = "PDF_eig" if config['variation_type'] == "hessian" else "PDF_rep"
+    for k in range(1, members.shape[1]):
+        if k not in alphas_indices:
+            weights.add(f"{prefix}{k}", ones, ratios[:, k], 2 - ratios[:, k])
 
-    if variation_type == "hessian":
-        weights.add('PDF_weight', _nm, np.sqrt(sumdiff2) + _nm)
-        if len(alphas_indices):
-            as_unc = 0.5 * (pdf_weight[:, alphas_indices[1]] - pdf_weight[:, alphas_indices[0]])
-            weights.add('aS_weight', _nm, as_unc + _nm)
-        else:
-            weights.add('aS_weight', _nm, _up, _dw)
-        return 
-            
+    if alphas_indices:
+        lower, upper = (ratios[:, k] for k in alphas_indices)
+        shift = 0.5 * (upper - lower)
+        weights.add('aS_weight', ones, 1 + shift, 1 - shift)
     else:
-        weights.add('PDF_weight', _nm, np.sqrt(sumdiff2/(n - 1)) + _nm)
-        weights.add('aS_weight', _nm, _up, _dw)
-        return
-        
+        weights.add('aS_weight', ones, ones, ones)
+
 
 def theory_ps_weight(weights, ps_weight):
     nominal= np.ones(len(weights.weight()))
