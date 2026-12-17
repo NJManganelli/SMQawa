@@ -159,6 +159,8 @@ def trigger_rules(event, rules:dict, era:str='2018', isMC: bool = False):
         '2016' : ['DoubleMuon', 'SingleMuon', 'DoubleEG', 'SingleElectron', 'MuonEG'],
         '2017' : ['DoubleMuon', 'SingleMuon', 'DoubleEG', 'SingleElectron', 'MuonEG'],
         '2018' : ['DoubleMuon', 'SingleMuon', 'EGamma', 'MuonEG'],
+        '2022' : ['Muon', 'EGamma', 'MuonEG'],
+        '2023' : ['Muon', 'EGamma', 'MuonEG'],
         '2024' : ['Muon', 'EGamma', 'MuonEG'],
         '2025' : ['Muon', 'EGamma', 'MuonEG'],
         '2026' : ['Muon', 'EGamma', 'MuonEG'],

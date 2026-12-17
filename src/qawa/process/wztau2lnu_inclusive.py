@@ -92,8 +92,9 @@ POL_TAU_NAMES = {
     'dilep_tau_loose_met_hadron_mt': 'tau_loosetovtight_dilep_met_hadron_mt',
 }
 
+# All Run 3 eras use Summer24 MC, hence the 2024 generator fractions
 _POL_ERA_KEY = {"2016": "Run2", "2016APV": "Run2", "2017": "Run2", "2018": "Run2",
-                "2024": "2024", "2025": "2024"}
+                "2022": "2024", "2023": "2024", "2024": "2024", "2025": "2024"}
 
 POL_GEN_FRACTIONS_BY_ERA = {
     "Run2": {
@@ -529,9 +530,12 @@ class wzinclusive_processor(processor.ProcessorABC):
         else:
             raise NotImplementedError("Unhandled era for center of mass (com) energy")
         self._process_shift_warnings = True
+        if self._era in ["2022", "2023"] and len(run_period) == 0:
+            raise NotImplementedError(
+                f"Summer24 MC for {era} needs pileup weights against the Summer24 profile, which LUM has not "
+                "published, and the Summer24 MC JEC/JER; only 2022/2023 data can be processed for now"
+            )
 
-        
-        
         jec_tag = ''
         jer_tag = ''
         jetveto_tag = None
@@ -543,10 +547,15 @@ class wzinclusive_processor(processor.ProcessorABC):
                 "2016": ("Summer20UL16NanoV15_V1", "Summer20UL16_JRV5", "Summer19UL16_V1"),
                 "2017": ("Summer20UL17NanoV15_V1", "Summer19UL17_JRV4", "Summer19UL17_V1"),
                 "2018": ("Summer20UL18NanoV15_V1", "Summer19UL18_JRV3", "Summer19UL18_V1"),
+                # PLACEHOLDER - 2022/2023 data take the v12 (Summer22/23-based) JEC; no JER, which is MC only
+                "2022": ("Summer22_22Sep2023_V4", None, "Summer22_23Sep2023_RunCD_V1"),
+                "2022EE": ("Summer22EE_22Sep2023_V4", None, "Summer22EE_23Sep2023_RunEFG_V1"),
+                "2023": ("Summer23Prompt23_V4", None, "Summer23Prompt23_RunC_V1"),
+                "2023BPix": ("Summer23BPixPrompt23_V4", None, "Summer23BPixPrompt23_RunD_V1"),
                 "2024": ("Summer24Prompt24_V5", "Summer24Prompt24_JRV2", "Summer24Prompt24_RunBCDEFGHI_V1"),
                 "2025": ("Summer24Prompt25_V3", "Summer24Prompt25_JRV2", "Summer24Prompt25_RunCDEFG_V1"),
             }
-            era_key = f'{self._era}{"APV" if self._isAPV else ""}'
+            era_key = f'{self._era}{"APV" if self._isAPV else ""}{"EE" if self._isEE else ""}{"BPix" if self._isBPix else ""}'
             if era_key not in v15_jec_jer_jetveto_tags:
                 raise NotImplementedError(f"{era_key} is not yet implemented")
             jec_tag, jer_tag, jetveto_tag = v15_jec_jer_jetveto_tags[era_key]
@@ -610,7 +619,8 @@ class wzinclusive_processor(processor.ProcessorABC):
         # FIXME: Need JER updates according to https://cms-talk.web.cern.ch/t/new-jer-smearing-inputs-available-for-2024-and-2025/145723/1
         self._jmeu = JMEUncertainty(jec_tag, jer_tag, era=self._era, is_mc=(len(run_period)==0), clibhandler=self.clibhandler if self._use_clib_jme else None, version=self._ver, isAPV=self._isAPV)
         self._jetid = JetID(self._era, self._ver, self.clibhandler)
-        self._purw = pileup_weights(era=self._era, clibhandler=self.clibhandler, clibkey=None) #auto key mode until we find a case that doesn't work
+        # No pileup weights are registered for 2022/2023, whose MC is rejected above
+        self._purw = pileup_weights(era=self._era, clibhandler=self.clibhandler, clibkey=None) if "puWeights" in self.clibhandler.keys() else None
         self._leSF = LeptonScaleFactors(era=self._era, isAPV=self._isAPV, isEE=self._isEE, isBPix=self._isBPix, clibhandler=self.clibhandler,
                                         electronID=self.electronID, muonID=self.muonID, muonISO=self.muonISO)
         if (int(self._era) < 2022) and self._ver in [f"v{V}" for V in range(12)]:
@@ -621,9 +631,9 @@ class wzinclusive_processor(processor.ProcessorABC):
         self._tauID= tauIDScaleFactors(era=self._era, vsjet_wp=self.tauIDvsjet_wp, vse_wp=self.tauIDvse_wp_for_sfs, vsmu_wp=self.tauIDvsmu_wp,
                                        isAPV=self._isAPV, isEE=self._isEE, isBPix=self._isBPix, clibhandler=self.clibhandler, nanoAODversion=self._ver)
         
-        # PLACEHOLDER - the 2024 estimate used for 2025 carries only stat_2024
+        # PLACEHOLDER - the 2024 estimate used for 2022, 2023 and 2025 carries only stat_2024
         _dd_kwargs = dict(era=self._era, isAPV=self._isAPV, isEE=self._isEE, isBPix=self._isBPix, clibhandler=self.clibhandler,
-                          override_stat_check=self._era == "2025")
+                          override_stat_check=self._era in ["2022", "2023", "2025"])
         self._dd = DataDrivenEventReweight(estimator=DD_SR_ESTIMATOR, **_dd_kwargs)
         self._dd_targets = {
             dd_targetdddy_tag(_name): DataDrivenEventReweight(estimator=_name, **_dd_kwargs)

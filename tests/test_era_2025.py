@@ -61,14 +61,6 @@ def test_processor_builds(run_period):
     assert proc._lumimask_path.endswith("Cert_Collisions2025_391658_398903_Golden.json")
 
 
-@needs_cvmfs
-@pytest.mark.parametrize("era", ["2022", "2023"])
-def test_unimplemented_run3_eras_raise(era):
-    import qawa.process.wztau2lnu_inclusive as wzmod
-    with pytest.raises(NotImplementedError):
-        wzmod.wzinclusive_processor(era=era, version="v15")
-
-
 def test_trigger_rules_keys():
     with open(os.path.join(DATA_PATH, "2025-trigger-rules.yaml")) as f:
         rules = yaml.load(f, Loader=yaml.FullLoader)

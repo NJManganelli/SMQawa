@@ -6,6 +6,12 @@ import numpy as np
 import uproot 
 
 
+# The 2022/2023 eras whose lepton SFs come from the stand-in v12 payloads (see jsoncorrections),
+# with their Electron-ID-SF "year" key
+RUN3_V12_STANDIN_ERAS = {"2022": "2022Re-recoBCD", "2022_EE": "2022Re-recoE+PromptFG",
+                         "2023": "2023PromptC", "2023_BPix": "2023PromptD"}
+
+
 class LeptonScaleFactors:
     def __init__(self,  era:str='2018', isAPV:bool=False, isEE:bool=False, isBPix:bool=False, clibhandler=None, electronID:str = None, muonID:str = None, muonISO:str = None):
         self.muonID = muonID
@@ -42,10 +48,11 @@ class LeptonScaleFactors:
         self.cset_e_key = None
         self.sig0_year = None
         match self._erasubera:
-            case "2024" | "2025":
+            case "2022" | "2022_EE" | "2023" | "2023_BPix" | "2024" | "2025":
                 # MUON
                 if not hasattr(self, "muonIDxISOAvailable"):
-                    self.mask_m_pt = 10.0
+                    # the 2022/2023 v12 muon_Z SFs start at 15 GeV, the 2024/2025 ones at 10 GeV
+                    self.mask_m_pt = 15.0 if self._erasubera in RUN3_V12_STANDIN_ERAS else 10.0
                     self.muonIDxISOAvailable = [
                         ("Loose", "LooseMiniIso"), ("Loose", "LoosePFIso"),
                         ("Medium", "LoosePFIso"), ("Medium", "MediumPFIso"), ("Medium", "TightPFIso"),
@@ -70,7 +77,7 @@ class LeptonScaleFactors:
                     self.electronIDAvailable = ["Veto", "Loose", "Medium", "Tight", "wp80iso", "wp90iso", "wp80noiso", "wp90noiso", "PromptMVA-Medium",  "PromptMVA-Tight"]
                     assert self.electronID in self.electronIDAvailable, f"Available electron IDs: {self.electronIDAvailable}"
                 self.cset_e_key = "Electron-ID-SF"
-                self.sig0_year = f"{self._erasubera}Prompt"
+                self.sig0_year = RUN3_V12_STANDIN_ERAS.get(self._erasubera, f"{self._erasubera}Prompt")
                 self.reco_e_high = "RecoAbove75"
                 self.reco_e_mid = "Reco20to75"
                 self.reco_e_low = "RecoBelow20"
@@ -108,9 +115,10 @@ class LeptonScaleFactors:
                 self.reco_e_low = "RecoBelow20"
             case _:
                 raise NotImplementedError(f"Unmatched era + subera in LeptonSF implementation: {self._erasubera}")
+        self.e_sf_takes_phi = "phi" in [i.name for i in self.clib_electrons[self.cset_e_key].inputs]
         self.reco_e_low_pt = None
         try:
-            self.clib_electrons[self.cset_e_key].evaluate(self.sig0_year, "sf", self.reco_e_low, 0.5, 15.0)
+            self.clib_electrons[self.cset_e_key].evaluate(self.sig0_year, "sf", self.reco_e_low, 0.5, 15.0, *((0.0,) if self.e_sf_takes_phi else ()))
         except IndexError:
             self.reco_e_low_pt = float(np.nextafter(20.0, np.inf))
             coffea_console.print(f"[yellow]No {self.reco_e_low} electron reco SF for {self.sig0_year}: electrons below 20 GeV "
@@ -192,6 +200,8 @@ class LeptonScaleFactors:
         # sig2 must vary between 3 Reco maps for reconstruction efficiency and a fixed WP for the ID itself: self.electronID
         sig3_electrons_sceta = electrons.eta + electrons.deltaEtaSC
         sig4_electrons_pt = electrons.pt
+        # the 2023 SFs also depend on the electron phi (the BPix hole)
+        phi = (electrons.phi,) if self.e_sf_takes_phi else ()
         maskAbove75 = sig4_electrons_pt >= 75.0
         mask20to75 = (sig4_electrons_pt >= 20.0) & (sig4_electrons_pt < 75.0)
         maskBelow20 = (sig4_electrons_pt >= 10.0) & (sig4_electrons_pt < 20.0)
@@ -202,16 +212,16 @@ class LeptonScaleFactors:
                                                                                       sig1_syst,
                                                                                       self.reco_e_high,
                                                                                       sig3_electrons_sceta,
-                                                                                      ak.mask(sig4_electrons_pt, maskAbove75, valid_when=True)
-                                                                                      ),
+                                                                                      ak.mask(sig4_electrons_pt, maskAbove75, valid_when=True),
+                                                                                      *phi),
                                         ak.where(mask20to75,
                                                  # correction between 20 and 75
                                                  self.clib_electrons[self.cset_e_key].evaluate(self.sig0_year,
                                                                                                sig1_syst,
                                                                                                self.reco_e_mid,
                                                                                                sig3_electrons_sceta,
-                                                                                               ak.mask(sig4_electrons_pt, mask20to75, valid_when=True)
-                                                                                               ),
+                                                                                               ak.mask(sig4_electrons_pt, mask20to75, valid_when=True),
+                                                                                               *phi),
                                                  ak.where(maskBelow20,
                                                           # correction from 10 to 20
                                                           self.clib_electrons[self.cset_e_key].evaluate(self.sig0_year,
@@ -220,8 +230,8 @@ class LeptonScaleFactors:
                                                                                                         sig3_electrons_sceta,
                                                                                                         ak.mask(sig4_electrons_pt if self.reco_e_low_pt is None
                                                                                                                 else ak.full_like(sig4_electrons_pt, self.reco_e_low_pt),
-                                                                                                                maskBelow20, valid_when=True)
-                                                                                                        ),
+                                                                                                                maskBelow20, valid_when=True),
+                                                                                                        *phi),
                                                           # fallback: 1.0
                                                           ak.ones_like(sig4_electrons_pt)
                                                           )
@@ -236,8 +246,8 @@ class LeptonScaleFactors:
                                                                                     sig1_syst,
                                                                                     self.electronID,
                                                                                     sig3_electrons_sceta,
-                                                                                    ak.mask(sig4_electrons_pt, maskAbove10, valid_when=True)
-                                                                                    ),
+                                                                                    ak.mask(sig4_electrons_pt, maskAbove10, valid_when=True),
+                                                                                    *phi),
                                       # fallback: 1.0
                                       ak.ones_like(sig4_electrons_pt)
                                       ) for sig1_name, sig1_syst in systs.items()

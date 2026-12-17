@@ -178,7 +178,7 @@ def main():
         try:
             tier_index = split_args.index("NANOAODSIM" if auto_isMC else "NANOAOD")
             auto_dataset = split_args[tier_index - 1]
-            auto_runperiod = split_args[tier_index - 2].replace(f"Run{options.era}", "")
+            auto_runperiod = split_args[tier_index - 2].replace(f"Run{options.era[:4]}", "")  # era may carry EE/BPix
         except ValueError as ve:
             coffea_console.print("couldn't auto-parse dataset and runperiod from filename:)")
             coffea_console.print(ve)
@@ -267,7 +267,7 @@ def main():
 
             if is_data:
                 if 'Run20' in ref_infile:
-                    options.runperiod = auto_runperiod.replace(f'Run{options.era}','')
+                    options.runperiod = auto_runperiod
             else:
                 options.runperiod = ''
 

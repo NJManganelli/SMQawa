@@ -55,7 +55,59 @@ _runIII_v15_pogs_tags_pogtags_csets = (
 
     ("TAU", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2026-01-14", "tau.json.gz"),
     ("TAU", "Run3-25Prompt-Summer24-NanoAODv15", "2026-08-05", "tau.json.gz"),
+
+    # 2022 and 2023 run on Summer24 MC. Only BTV has published Summer24-based payloads for them.
+    ("BTV", "Run3-22CDSep23-Summer24-NanoAODv15", "2026-10-28", "btagging.json.gz"),
+    ("BTV", "Run3-22EFGSep23-Summer24-NanoAODv15", "2026-10-28", "btagging.json.gz"),
+    ("BTV", "Run3-23CSep23-Summer24-NanoAODv15", "2026-10-28", "btagging.json.gz"),
+    ("BTV", "Run3-23DSep23-Summer24-NanoAODv15", "2026-10-28", "btagging.json.gz"),
+    # PLACEHOLDER - until EGM, JME, MUO and TAU publish Summer24-based payloads for 2022 and 2023,
+    # each era's own NanoAODv12 payloads (derived against Summer22/22EE/23/23BPix MC) stand in.
+    # LUM is deliberately absent: the v12 pileup weights are ratios to the Summer22/23 MC profiles.
+    ("EGM", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-12-01", "electron.json.gz"),
+    ("EGM", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-12-01", "electronSS_EtDependent.json.gz"),
+    ("EGM", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-12-01", "electron.json.gz"),
+    ("EGM", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-12-01", "electronSS_EtDependent.json.gz"),
+    ("EGM", "Run3-23CSep23-Summer23-NanoAODv12", "2026-12-01", "electron.json.gz"),
+    ("EGM", "Run3-23CSep23-Summer23-NanoAODv12", "2026-12-01", "electronSS_EtDependent.json.gz"),
+    ("EGM", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-12-01", "electron.json.gz"),
+    ("EGM", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-12-01", "electronSS_EtDependent.json.gz"),
+
+    ("JME", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-06-05", "jet_jerc.json.gz"),
+    ("JME", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-06-05", "jetid.json.gz"),
+    ("JME", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-06-05", "jetvetomaps.json.gz"),
+    ("JME", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-06-05", "jet_jerc.json.gz"),
+    ("JME", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-06-05", "jetid.json.gz"),
+    ("JME", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-06-05", "jetvetomaps.json.gz"),
+    ("JME", "Run3-23CSep23-Summer23-NanoAODv12", "2026-07-15", "jet_jerc.json.gz"),
+    ("JME", "Run3-23CSep23-Summer23-NanoAODv12", "2026-07-15", "jetid.json.gz"),
+    ("JME", "Run3-23CSep23-Summer23-NanoAODv12", "2026-07-15", "jetvetomaps.json.gz"),
+    ("JME", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-07-15", "jet_jerc.json.gz"),
+    ("JME", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-07-15", "jetid.json.gz"),
+    ("JME", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-07-15", "jetvetomaps.json.gz"),
+
+    ("MUO", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-06-18", "muon_JPsi.json.gz"),
+    ("MUO", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-06-18", "muon_Z.json.gz"),
+    ("MUO", "Run3-22CDSep23-Summer22-NanoAODv12", "2026-06-18", "muon_scalesmearing.json.gz"),
+    ("MUO", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-06-18", "muon_JPsi.json.gz"),
+    ("MUO", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-06-18", "muon_Z.json.gz"),
+    ("MUO", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2026-06-18", "muon_scalesmearing.json.gz"),
+    ("MUO", "Run3-23CSep23-Summer23-NanoAODv12", "2026-06-18", "muon_JPsi.json.gz"),
+    ("MUO", "Run3-23CSep23-Summer23-NanoAODv12", "2026-06-18", "muon_Z.json.gz"),
+    ("MUO", "Run3-23CSep23-Summer23-NanoAODv12", "2026-06-18", "muon_scalesmearing.json.gz"),
+    ("MUO", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-06-18", "muon_JPsi.json.gz"),
+    ("MUO", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-06-18", "muon_Z.json.gz"),
+    ("MUO", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2026-06-18", "muon_scalesmearing.json.gz"),
+
+    ("TAU", "Run3-22CDSep23-Summer22-NanoAODv12", "2025-12-25", "tau.json.gz"),
+    ("TAU", "Run3-22EFGSep23-Summer22EE-NanoAODv12", "2025-12-25", "tau.json.gz"),
+    ("TAU", "Run3-23CSep23-Summer23-NanoAODv12", "2025-12-25", "tau.json.gz"),
+    ("TAU", "Run3-23DSep23-Summer23BPix-NanoAODv12", "2025-12-25", "tau.json.gz"),
 )
+
+# The data eras of the 2022/2023 payload tags (Run3-22CDSep23-..., Run3-22EFGSep23-..., ...) per era and subera
+RUN3_TAG_DATA_ERA = {("2022", None): "22CD", ("2022", "EE"): "22EFG", ("2023", None): "23C", ("2023", "BPix"): "23D"}
+
 _runII_v15_pogs_tags_pogtags_csets = (
     ("LUM", "Run2-2016postVFP-UL-NanoAODv9", "2021-09-10", "puWeights.json.gz"),
     ("LUM", "Run2-2016preVFP-UL-NanoAODv9", "2021-09-10", "puWeights.json.gz"),
@@ -249,11 +301,16 @@ class CorrectionlibHandler:
                 if path.exists():
                     key = cset.split(".")[0] if "." in cset else cset # strip filetype/compression
                     self._notcsets[key] = path
-            # skip unmatched year, but sometimes the tag only contains the last 2 digits
-            if f"{self._run}-{self._era}" not in tag and f"{self._run}-{self._era[-2:]}" not in tag:
                 continue
-            if self._subera is not None and self._subera not in tag:
-                continue
+            if (self._era, self._subera) in RUN3_TAG_DATA_ERA:
+                if not tag.split("-")[1].startswith(RUN3_TAG_DATA_ERA[(self._era, self._subera)]):
+                    continue
+            else:
+                # skip unmatched year, but sometimes the tag only contains the last 2 digits
+                if f"{self._run}-{self._era}" not in tag and f"{self._run}-{self._era[-2:]}" not in tag:
+                    continue
+                if self._subera is not None and self._subera not in tag:
+                    continue
             path = self._poghead / pog / tag / pogtag / cset
             if path.exists():
                 key = cset.split(".")[0] if "." in cset else cset # strip filetype/compression
@@ -280,8 +337,8 @@ class CorrectionlibHandler:
                     # PLACEHOLDER - once Run 3 dddy (2024 only to start with) is derived, replace with Run3/...Run3.json
                     self._paths["dddy"] = _QAWA_DATA / "dd" / "Run3" / "WZ_inclusive_data_driven_Run3.json"
                     self._paths["trigger_sf"] = _QAWA_DATA / "trigger_sf" / "triggerSF_2024.json"
-                case "2025":
-                    # PLACEHOLDER - the 2024 data-driven estimate and trigger SFs stand in for 2025
+                case "2022" | "2023" | "2025":
+                    # PLACEHOLDER - the 2024 data-driven estimate and trigger SFs stand in for 2022, 2023 and 2025
                     self._paths["dddy"] = _QAWA_DATA / "dd" / "Run3" / "WZ_inclusive_data_driven_Run3.json"
                     self._paths["trigger_sf"] = _QAWA_DATA / "trigger_sf" / "triggerSF_2024.json"
                 # Correctionlib conversions of the legacy ROOT trigger SFs
