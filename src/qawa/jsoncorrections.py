@@ -35,14 +35,14 @@ _runIII_v15_pogs_tags_pogtags_csets = (
     ("JME", "Run3-25Prompt-Summer24-NanoAODv15", "2026-07-16", "jetvetomaps.json.gz"),
 
 
-    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2025-12-15", "electron.json.gz"),
-    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2025-12-15", "photon.json.gz"),
-    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2025-12-15", "electronSS_EtDependent.json.gz"),
-    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2025-12-15", "photonSS_EtDependent.json.gz"),    
-    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-06-26", "electron.json.gz"),
-    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-06-26", "photon.json.gz"),
-    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-06-26", "electronSS_EtDependent.json.gz"),
-    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-06-26", "photonSS_EtDependent.json.gz"),
+    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2026-12-07", "electron.json.gz"),
+    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2026-12-07", "photon.json.gz"),
+    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2026-12-07", "electronSS_EtDependent.json.gz"),
+    ("EGM", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2026-12-07", "photonSS_EtDependent.json.gz"),    
+    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-12-04", "electron.json.gz"),
+    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-12-04", "photon.json.gz"),
+    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-12-04", "electronSS_EtDependent.json.gz"),
+    ("EGM", "Run3-25Prompt-Summer24-NanoAODv15", "2026-12-04", "photonSS_EtDependent.json.gz"),
 
     # Missing  muon_JPsi.json.gz in 2025
     # ("MUO", "Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15", "2025-11-27", "muon_HighPt.json.gz"),
