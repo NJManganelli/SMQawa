@@ -47,7 +47,7 @@ def _template_key(obs: str, wpref: str, pol: str) -> str:
 def _find_wz_dataset(accumulator: Dict) -> Optional[str]:
     """The single WZ signal entry (Run 2 amcatnlo 'WZTo3LNu' or Run 3 powheg 'WZto3LNu')."""
     cands = [k for k in accumulator
-             if k.startswith(("WZTo3LNu", "WZto3LNu")) and not k.endswith(POLS)]
+             if k.startswith(("WZTo3LNu_mllmin4p0", "WZto3LNu")) and not k.endswith(POLS)]
     return cands[0] if len(cands) == 1 else None
 
 
