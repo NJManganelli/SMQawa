@@ -776,10 +776,7 @@ class zzinc_processor(processor.ProcessorABC):
             else:
                 theory_ps_weight(weights, None)
 
-            if "LHEPdfWeight" in events.fields:
-                theory_pdf_weight(weights, events.LHEPdfWeight)
-            else:
-                theory_pdf_weight(weights, None)
+            theory_pdf_weight(weights, events)
 
             if ('LHEScaleWeight' in events.fields) and (len(events.LHEScaleWeight[0]) > 0):
                 if len(events.LHEScaleWeight[0]) == 9:

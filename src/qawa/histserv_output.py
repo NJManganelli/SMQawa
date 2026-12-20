@@ -20,9 +20,9 @@ import qawa.production_keys as production_keys
 import qawa.utils as utils
 
 KINDS = ("data", "mc", "signal", "eft")
-OPTION_NAMES = ("era", "version", "pol", "split_by_charge", "split_FV")
+OPTION_NAMES = ("era", "version", "pol", "split_by_charge", "split_FV", "split_pdf")
 TIMEOUT = 600
-REGISTRY_FORMAT = 2
+REGISTRY_FORMAT = 3
 COLLECT_FORMAT = 3
 DONE_FILE_FORMAT = 1
 SENT = "sent"
@@ -313,7 +313,7 @@ def register(address, tag, options, samples, token, max_chunks=None):
     stems = {}
     for das, kind in samples.items():
         variations = {"pol": options["pol"], "split_by_charge": options["split_by_charge"],
-                      "split_FV": options["split_FV"], "eft": kind == "eft"}
+                      "split_FV": options["split_FV"], "split_pdf": options["split_pdf"], "eft": kind == "eft"}
         key = production_keys.sample_key(das, **variations)
         stem = production_keys.sample_file_stem(key)
         if stem in stems:
@@ -335,8 +335,8 @@ def register(address, tag, options, samples, token, max_chunks=None):
             "max_chunks": max_chunks, "poison_exit_code": POISON_EXIT_CODE, "samples": registered}
 
 
-def resolve_key(registry, das, pol, split_by_charge, split_FV):
-    wanted = {"pol": pol, "split_by_charge": split_by_charge, "split_FV": split_FV}
+def resolve_key(registry, das, pol, split_by_charge, split_FV, split_pdf):
+    wanted = {"pol": pol, "split_by_charge": split_by_charge, "split_FV": split_FV, "split_pdf": split_pdf}
     keys = [key for key, entry in registry["samples"].items()
             if entry["das"] == das and all(entry["variations"][name] == value for name, value in wanted.items())]
     if len(keys) != 1:
@@ -1051,6 +1051,7 @@ def main(argv=None):
     p.add_argument("--pol", action="store_true")
     p.add_argument("--split-by-charge", action="store_true")
     p.add_argument("--split-FV", action="store_true")
+    p.add_argument("--split-pdf", action="store_true", help="split the PDF member variations by the initial state of each event")
     p.add_argument("--max-chunks", type=int, default=None, help="truncated test production of N chunks per dataset")
     p.add_argument("--sample", action="append", default=[], required=True, help="DAS=KIND, repeatable")
     p.add_argument("--output", required=True, help="registry JSON to write (mode 0600)")
@@ -1071,7 +1072,8 @@ def main(argv=None):
             if not args.address:
                 raise ValueError("register needs --address or HISTSERV_ADDRESS")
             options = {"era": args.era, "version": args.version, "pol": args.pol,
-                       "split_by_charge": args.split_by_charge, "split_FV": args.split_FV}
+                       "split_by_charge": args.split_by_charge, "split_FV": args.split_FV,
+                       "split_pdf": args.split_pdf}
             registry = register(args.address, args.tag, options, parse_pairs(args.sample, "--sample"),
                                 secrets.token_hex(16), max_chunks=args.max_chunks)
             write_registry(args.output, registry)

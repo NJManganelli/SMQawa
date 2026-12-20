@@ -486,17 +486,17 @@ class wzinclusive_processor(processor.ProcessorABC):
     #    Update inc-ZZ to utilize the same interfaces
     # NICE TO HAVE / DEFER
     #    Switch to correctionlib JECS + Type1 MET when coffea implementation for MET and JME implementation of "L1" only correction can be loaded/built
-    def __init__(self, era: str ='2018', ewk_process_name=None, run_period: str = '', split_by_charge:bool = False, split_FV:bool = False, pol:bool = False, version="v9", histserv_registry=None, histserv_sample=None):
+    def __init__(self, era: str ='2018', ewk_process_name=None, run_period: str = '', split_by_charge:bool = False, split_FV:bool = False, pol:bool = False, split_pdf:bool = False, version="v9", histserv_registry=None, histserv_sample=None):
         if (histserv_registry is None) != (histserv_sample is None):
             raise ValueError("histserv_registry and histserv_sample must be given together")
         if histserv_registry is not None:
             if histserv_sample not in histserv_registry["samples"]:
                 raise ValueError(f"histserv_sample {histserv_sample!r} is not registered; registered: {sorted(histserv_registry['samples'])}")
-            options = {"era": era, "version": version, "pol": pol, "split_by_charge": split_by_charge, "split_FV": split_FV}
+            options = {"era": era, "version": version, "pol": pol, "split_by_charge": split_by_charge, "split_FV": split_FV, "split_pdf": split_pdf}
             if histserv_registry["options"] != options:
                 raise ValueError(f"registry options {histserv_registry['options']} differ from the processor options {options}")
             variations = histserv_registry["samples"][histserv_sample]["variations"]
-            wrong = sorted(name for name in ("pol", "split_by_charge", "split_FV") if variations[name] != options[name])
+            wrong = sorted(name for name in ("pol", "split_by_charge", "split_FV", "split_pdf") if variations[name] != options[name])
             if wrong:
                 raise ValueError(f"{histserv_sample}: registered variations {wrong} differ from the processor options {options}")
         self.histserv_registry = histserv_registry
@@ -505,6 +505,7 @@ class wzinclusive_processor(processor.ProcessorABC):
         self._split_by_charge = split_by_charge
         self._split_FV = split_FV
         self._pol = pol
+        self._split_pdf = split_pdf
         self._ver = version
         
         self._isAPV  = False
@@ -1843,10 +1844,7 @@ class wzinclusive_processor(processor.ProcessorABC):
                 else:
                     theory_ps_weight(weights, None)
 
-                if "LHEPdfWeight" in event.fields:
-                    theory_pdf_weight(weights, event.LHEPdfWeight)
-                else:
-                    theory_pdf_weight(weights, None)
+                theory_pdf_weight(weights, event, split_initial_state=self._split_pdf)
 
                 if ('LHEScaleWeight' in event.fields) and (len(event.LHEScaleWeight[0]) > 0):
                     if len(event.LHEScaleWeight[0]) == 9:

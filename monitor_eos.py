@@ -128,6 +128,7 @@ def main():
     parser.add_argument("-t"   , "--tag"   , type=str, default="algiers", required=True)
     parser.add_argument("-isMC", "--isMC"  , type=int, default=1        , help="")
     parser.add_argument("--split_by_charge", action="store_true", help="split templates by tau charge")
+    parser.add_argument("--split_pdf", action="store_true", help="split the PDF member variations by the initial state of each event")
     parser.add_argument("--split_FV", action='store_true'          , help="split signal into IFV and OFV")
     parser.add_argument("--pol", action='store_true'          , help="Fill the histogram with polarization weights")
     parser.add_argument("-e"   , "--era"   , type=str, default="2018"   , help="")
@@ -304,7 +305,7 @@ def main():
                     if options.runlocal:
                         assert options.era != "", f"please specify the era you are rerunning ... example: --era=2018"
                         local_rerun_lines.append(
-                            f"$INSTALL_LOC_EXTERNAL/.env/bin/python3 brewer-remote-inclusive.py --jobNum={jid} --isMC={auto_isMC} {'--split_by_charge' if options.split_by_charge else ''} {'--split_FV' if options.split_FV else ''} {'--pol' if options.pol else ''} --era={options.era} --infile={infile} --executor={options.executor} {'--copyInput' if options.copyInput else ''}\n"
+                            f"$INSTALL_LOC_EXTERNAL/.env/bin/python3 brewer-remote-inclusive.py --jobNum={jid} --isMC={auto_isMC} {'--split_by_charge' if options.split_by_charge else ''} {'--split_FV' if options.split_FV else ''} {'--pol' if options.pol else ''} {'--split_pdf' if options.split_pdf else ''} --era={options.era} --infile={infile} --executor={options.executor} {'--copyInput' if options.copyInput else ''}\n"
                         )
                         continue
 
