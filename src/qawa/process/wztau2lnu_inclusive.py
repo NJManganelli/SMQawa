@@ -97,23 +97,23 @@ _POL_ERA_KEY = {"2016": "Run2", "2016APV": "Run2", "2017": "Run2", "2018": "Run2
 
 POL_GEN_FRACTIONS_BY_ERA = {
     "Run2": {
-        "WZ":  dict(f0=0.2336, fL=0.2459, fR=0.5206),
-        "WpZ": dict(f0=0.2479, fL=0.2772, fR=0.4748),
-        "WmZ": dict(f0=0.2105, fL=0.1958, fR=0.5937),
+        "WZ":  dict(f0=0.2336, fL=0.5206, fR=0.2459),
+        "WpZ": dict(f0=0.2479, fL=0.4748, fR=0.2772),
+        "WmZ": dict(f0=0.2105, fL=0.5937, fR=0.1958),
         "ZW":  dict(f0=0.2588, fL=0.4759, fR=0.2653),
         "ZWp": dict(f0=0.2523, fL=0.5215, fR=0.2262),
         "ZWm": dict(f0=0.2694, fL=0.4027, fR=0.3279),
     },
     "2024": {
-        "WZ":  dict(f0=0.2411, fL=0.2316, fR=0.5273),
-        "WpZ": dict(f0=0.2523, fL=0.2622, fR=0.4855),
-        "WmZ": dict(f0=0.2232, fL=0.1830, fR=0.5938),
+        "WZ":  dict(f0=0.2411, fL=0.5273, fR=0.2316),
+        "WpZ": dict(f0=0.2523, fL=0.4855, fR=0.2622),
+        "WmZ": dict(f0=0.2232, fL=0.5938, fR=0.1830),
         "ZW":  dict(f0=0.2584, fL=0.4746, fR=0.2671),
         "ZWp": dict(f0=0.2480, fL=0.5204, fR=0.2316),
         "ZWm": dict(f0=0.2747, fL=0.4017, fR=0.3236),
     },
 }
-POL_GEN_FRACTIONS_2024_VERIFIED = False
+POL_GEN_FRACTIONS_2024_VERIFIED = True
 
 POL_SLOPE_BY_ERA = {
     "Run2": 1.037,
