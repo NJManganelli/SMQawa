@@ -237,13 +237,13 @@ def angular_dist_W(cos_theta, f0, fL, fR):
 
 
 def angular_dist_Z(cos_theta, f0, fL, fR, alpha=ALPHA_Z):
-    """Z (mixed V/A): (3/8)[ f0*2(1-x^2) + fL*(1-2ax+x^2) + fR*(1+2ax+x^2) ].
+    """Z (mixed V/A): (3/8)[ f0*2(1-x^2) + fL*(1+2ax+x^2) + fR*(1-2ax+x^2) ].
     Input: UNSIGNED cos(theta*_Z) w.r.t. the negatively charged lepton.
     CMS-SMP-20-014 Eq. 10 with alpha = 2*_C_Z/(1+_C_Z^2)."""
     x = cos_theta
     return (3.0 / 8.0) * (f0 * 2.0 * (1.0 - x ** 2)
-                          + fL * (1.0 - 2.0 * alpha * x + x ** 2)
-                          + fR * (1.0 + 2.0 * alpha * x + x ** 2))
+                          + fL * (1.0 + 2.0 * alpha * x + x ** 2)
+                          + fR * (1.0 - 2.0 * alpha * x + x ** 2))
 
 
 def weight_W(cos_theta, f0_t, fL_t, fR_t, f0_g, fL_g, fR_g, clip=W_CLIP):
