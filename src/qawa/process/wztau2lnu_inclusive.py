@@ -32,7 +32,7 @@ from qawa.jme import JMEUncertainty, update_collection, forward_jet_pt_mask
 from qawa.jetid import JetID
 from qawa.gen_match import find_best_match
 from qawa.datadriven import DataDrivenEventReweight
-from qawa.common import pileup_weights, ewk_corrector, met_phi_xy_correction, theory_ps_weight, theory_pdf_weight, trigger_rules, transverse_energy, propagate_shift_to_met
+from qawa.common import pileup_weights, ewk_corrector, met_phi_xy_correction, theory_ps_weight, theory_pdf_weight, PDF_MEMBER_RE, trigger_rules, transverse_energy, propagate_shift_to_met
 from qawa.jsoncorrections import CorrectionlibHandler
 from qawa.met_shim import prepare_met_for_factory
 # imported unconditionally (not inside the is_flashsim branch): a spawned
@@ -2064,7 +2064,7 @@ class wzinclusive_processor(processor.ProcessorABC):
                 }
             )
         if shift_name is None:
-            systematics = [None] + list(weights.variations)
+            systematics = [None] + [s for s in weights.variations if not (PDF_MEMBER_RE.match(s) and s.endswith("Down"))]
         else:
             systematics = [shift_name]
 
