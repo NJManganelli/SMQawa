@@ -1,5 +1,7 @@
 """Tau ID scale factors (DeepTau VSjet / VSe / VSmu) and tau energy scale.
 
+Tau POG correctionlib files used with NanoAODv15 (checked against the cvmfs files):
+
   Run 2 UL v15 (2016preVFP, 2016postVFP, 2017, 2018), DeepTau2018v2p5
     VSjet  total syst="up"/"down" == nominal; the uncertainty exists only as
            components X_up / X_down:
@@ -20,22 +22,11 @@
 """
 import gzip
 import json
-import os
 
 import awkward as ak
-import correctionlib
 import numpy as np
 from coffea.analysis_tools import Weights
-
-TAGGER_BY_ERA = {
-    "2016": "DeepTau2017v2p1",
-    "2017": "DeepTau2017v2p1",
-    "2018": "DeepTau2017v2p1",
-    "2022": "DeepTau2018v2p5",
-    "2023": "DeepTau2018v2p5",
-    "2024": "DeepTau2018v2p5",
-    "2025": "DeepTau2018v2p5",
-}
+TAGGER = "DeepTau2018v2p5"
 RUN2_ERAS = ("2016", "2017", "2018")
 
 
@@ -50,26 +41,20 @@ class tauIDScaleFactors:
         assert sum([isAPV, isEE, isBPix]) <= 1, "Multiple incompatible suberas selected as active"
         assert vsmu_wp in ["Tight"], "Tau vsmu_wp may not be in calibrated WPs, double-check and update accordingly"
         assert vse_wp in ["VVLoose", "Tight"], "Tau vse_wp may not be in calibrated WPs, double-check and update accordingly"
+        if clibhandler is None:
+            raise ValueError("clibhandler required for tauIDScaleFactors")
+        if nanoAODversion != "v15":
+            raise ValueError(f"tauIDScaleFactors: only NanoAODv15 is supported, got {nanoAODversion}")
 
         self._era = era
         self.vsjet_wp = vsjet_wp
         self.vse_wp = vse_wp
         self.vsmu_wp = vsmu_wp
         self.isAPV, self.isEE, self.isBPix = isAPV, isEE, isBPix
-        self._subera = "_APV" if isAPV else "_EE" if isEE else "_BPix" if isBPix else ""
-        self._erasubera = self._era + self._subera
+        self.tagger = TAGGER
 
-        # NanoAODv15 (Run 2 included) only has DeepTau2018v2p5, and its tau.json is calibrated for it
-        self.tagger = "DeepTau2018v2p5" if nanoAODversion == "v15" else TAGGER_BY_ERA[self._era]
-
-        if clibhandler is not None:
-            cset = clibhandler.getCorrectionSet("tau")
-            tau_json_path = clibhandler.getPath("tau", fallbackNone=True)
-        else:
-            tau_json_path = os.path.join(os.path.dirname(__file__), "data", "tau_ID_SF", self._erasubera, "tau.json.gz")
-            with gzip.open(tau_json_path, "rt") as fh:
-                cset = correctionlib.CorrectionSet.from_string(fh.read().strip())
-
+        cset = clibhandler.getCorrectionSet("tau")
+        tau_json_path = clibhandler.getPath("tau", fallbackNone=True)
         self.corr_vsjet = cset[f"{self.tagger}VSjet"]
         self.corr_vse = cset[f"{self.tagger}VSe"]
         self.corr_vsmu = cset[f"{self.tagger}VSmu"]
@@ -77,14 +62,13 @@ class tauIDScaleFactors:
 
         # Run 2 v15: the VSjet uncertainty only exists split into components (see module docstring)
         self.vsjet_components = []
-        if nanoAODversion == "v15" and self._era in RUN2_ERAS:
+        if self._era in RUN2_ERAS:
             self.vsjet_components = self._discover_vsjet_components(tau_json_path)
             if not self.vsjet_components:
                 raise RuntimeError(f"tauIDScaleFactors: no VSjet uncertainty components found in "
                                    f"{tau_json_path} for {self.tagger}VSjet; Run 2 v15 up/down are "
                                    f"nominal-only, so the tau ID uncertainty would be lost")
 
-    # ------------------------------------------------------------------ helpers
     def _discover_vsjet_components(self, path):
         """Component names X with both X_up and X_down among the 'syst' keys of <tagger>VSjet."""
         if path is None:
@@ -126,7 +110,7 @@ class tauIDScaleFactors:
         sf_flat = ak.fill_none(sf_flat, 1.0)
         return ak.prod(ak.unflatten(sf_flat, ntaus), axis=-1)
 
-    # ------------------------------------------------------------------ scale factors
+    
     def getSF_vsjet(self, tau, syst="nom"):
         """VSjet SF only (product over the taus of each event): used for the component
         variations, whose syst keys the VSe/VSmu corrections do not know."""
